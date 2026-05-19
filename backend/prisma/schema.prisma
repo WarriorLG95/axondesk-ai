@@ -1,13 +1,99 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+model User {
+  id             String   @id @default(uuid())
+  email          String   @unique
+  password_hash  String
+  role           String   @default("USER") // ADMIN, AGENT, USER
+  profile_data   Json?
+  is_active      Boolean  @default(true)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+  deleted_at     DateTime?
+
+  // Relations
+  created_tickets  Ticket[]  @relation("UserCreatedTickets")
+  assigned_tickets Ticket[]  @relation("AgentAssignedTickets")
+  comments         Comment[]
+  audit_logs       AuditLog[]
+  refresh_tokens   RefreshToken[]
+
+  @@map("users")
+}
+
+model Ticket {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  status      String   @default("OPEN") // OPEN, IN_PROGRESS, RESOLVED, CLOSED
+  priority    String   @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  category    String?
+  user_id     String
+  agent_id    String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  deleted_at  DateTime?
+
+  // Relations
+  user       User      @relation("UserCreatedTickets", fields: [user_id], references: [id])
+  agent      User?     @relation("AgentAssignedTickets", fields: [agent_id], references: [id])
+  comments   Comment[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([user_id])
+  @@index([agent_id])
+  @@map("tickets")
+}
+
+model Comment {
+  id          String   @id @default(uuid())
+  ticket_id   String
+  user_id     String
+  content     String
+  is_internal Boolean  @default(false)
+  created_at  DateTime @default(now())
+
+  // Relations
+  ticket Ticket @relation(fields: [ticket_id], references: [id])
+  user   User   @relation(fields: [user_id], references: [id])
+
+  @@map("comments")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  user_id     String?
+  action      String
+  entity_type String
+  entity_id   String
+  old_values  Json?
+  new_values  Json?
+  ip_address  String?
+  created_at  DateTime @default(now())
+
+  // Relations
+  user User? @relation(fields: [user_id], references: [id])
+
+  @@map("audit_logs")
+}
+
+model RefreshToken {
+  id          String   @id @default(uuid())
+  user_id     String
+  token_hash  String
+  expires_at  DateTime
+  is_revoked  Boolean  @default(false)
+  created_at  DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [user_id], references: [id])
+
+  @@map("refresh_tokens")
 }

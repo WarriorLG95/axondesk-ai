@@ -4,6 +4,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { validateEnv } from './config/env.config';
 import { HealthModule } from './modules/health/health.module';
+import { DatabaseModule } from './modules/database/database.module';
+import { AuditModule } from './modules/audit/audit.module';
 
 @Module({
   imports: [
@@ -11,6 +13,8 @@ import { HealthModule } from './modules/health/health.module';
       isGlobal: true,
       validate: validateEnv,
     }),
+    DatabaseModule,
+    AuditModule,
     HealthModule,
   ],
   controllers: [AppController],
