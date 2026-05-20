@@ -4,7 +4,9 @@ export const envSchema = z.object({
   DATABASE_URL: z.string().url(),
   JWT_ACCESS_SECRET: z.string().min(8),
   JWT_REFRESH_SECRET: z.string().min(8),
+  JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   OPENAI_API_KEY: z.string().startsWith('sk-'),
+  BCRYPT_ROUNDS: z.coerce.number().default(12),
   PORT: z.coerce.number().default(3000),
   NODE_ENV: z
     .enum(['development', 'production', 'test'])

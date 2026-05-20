@@ -108,7 +108,7 @@ created_at
 ## Audit Strategy
 
 * Cada cambio crítico (actualización de estado, asignación, eliminación) debe registrarse en la tabla `audit_logs`.
-* Los logs son inmutables (no se permiten actualizaciones ni eliminaciones).
+* Es una tabla de auditoría de acciones críticas para mantener la trazabilidad del sistema.
 * Los audit logs deben incluir actor, acción, entidad afectada y timestamp.
 
 ---
